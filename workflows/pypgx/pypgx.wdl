@@ -425,7 +425,7 @@ task ExtractGeneIntervals {
     disks: "local-disk 10 HDD"
     docker: docker
     preemptible: preemptible_tries
-    noAddress: false
+    noAddress: no_address
   }
 }
 
@@ -469,7 +469,7 @@ task DepthOfCoverage {
     disks: "local-disk " + disk_size + " HDD"
     docker: docker
     preemptible: preemptible_tries
-    noAddress: false
+    noAddress: no_address_override
   }
 }
 
@@ -557,7 +557,7 @@ task NGSPipeline {
     disks: "local-disk 10 HDD"
     docker: docker
     preemptible: preemptible_tries
-    noAddress: false
+    noAddress: no_address_override
   }
 }
 
@@ -599,7 +599,7 @@ task ConcatResults {
     disks: "local-disk 10 HDD"
     docker: docker
     preemptible: preemptible_tries
-    noAddress: false
+    noAddress: no_address_override
   }
 
 }

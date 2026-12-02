@@ -172,7 +172,7 @@ command <<<
         memory: "2 GB"
         disks: "local-disk " + ceil(disk_size) + " HDD"
         docker: docker
-        noAddress: false
+        noAddress: no_address
         cpu: 1
     }
     output {
