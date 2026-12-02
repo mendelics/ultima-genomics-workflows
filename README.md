@@ -16,9 +16,10 @@ The conversion is done by `scripts/convert_to_gcp.py`, which is idempotent. With
 
 - **References:** paths in Ultima's resource bucket (`s3://ultimagen-workflow-resources-us-east-1/...`) become the `gs://ULTIMA_REFERENCES/...` placeholder, with the same keys. The build replaces the placeholder with the GCS mirror (`REFERENCES_PREFIX`), so the repository names no bucket of ours. The placeholder is not a valid bucket name, so a WDL used without the build fails right away. Broad's references go to `gs://gcp-public-data--broad-references`.
 - **GPU:** in `call_variants`, CPU and memory only existed inside `omicsResourceFallbackOrder`, a key only HealthOmics understands. They are now declared directly (8 vCPU and 24 GB by default, next to 1 T4). Without them GCP Batch starts the VM with 1 vCPU and 1 GB.
-- **Network:** every task runs with `noAddress: false`. A VM without an external IP needs network and subnetwork in the Batch backend, and Cloud NAT to pull the images from Docker Hub.
-- **Templates:** `cloud_provider_override` is `"gcp"`, and the `no_address` inputs are `false`.
+- **Templates:** `cloud_provider_override` is `"gcp"`.
 - **Removed:** the HealthOmics terraform and scripts, the GitHub workflow that ran their validators, and each workflow's `*_params_def.json`.
+
+`noAddress` is not converted: as in upstream, most tasks run on VMs without an external IP. The Cromwell backend must give the task VMs a network and subnetwork with Private Google Access, and Cloud NAT to pull the images from Docker Hub. Without them those VMs fail at creation.
 
 Workflows validated on GCP: `germline_pipeline` (see its [changelog](workflows/germline_pipeline/germline_pipeline.changelog.md)). The others are converted but have not run here yet, and references only they use may be missing from the mirror.
 
@@ -103,7 +104,7 @@ GCP credentials come from the context set in `config.yml`.
 
 2. Resolve the conflicts:
    - **An AWS file that upstream changed and this fork removed:** `git rm` it again.
-   - **A conflict on a line the conversion rewrites** (reference path, `noAddress`, GPU runtime, `cloud_provider_override`): keep upstream's side. The conversion rewrites it in the next step. Conflicts on our own changes, such as the `pipeline_version` of versioned workflows, are resolved by hand.
+   - **A conflict on a line the conversion rewrites** (reference path, GPU runtime, `cloud_provider_override`): keep upstream's side. The conversion rewrites it in the next step. Conflicts on our own changes, such as the `pipeline_version` of versioned workflows, are resolved by hand.
 3. Convert and check:
 
    ```sh

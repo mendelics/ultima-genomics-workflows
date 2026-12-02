@@ -18,15 +18,16 @@ Steps (all by default; pick some with --steps):
                   the cpu and memory it carries. In UGCallVariants it is the only place they are
                   declared: without them GCP Batch starts the T4 VM with 1 vCPU and 1 GB and
                   call_variants is OOM-killed.
-  external-ip     every runtime `noAddress` becomes false, and so do `*no_address*` values in
-                  input templates. A VM without external IP needs network and subnetwork in the
-                  Batch backend and Cloud NAT to pull from Docker Hub; ours has neither.
   cloud-provider  input templates set cloud_provider_override to "gcp" instead of "aws".
   aws-only-files  AWS-only content is deleted: the HealthOmics terraform, the HealthOmics
                   scripts, the GitHub workflow that runs their validators and each workflow's
                   *_params_def.json (HealthOmics parameter template).
 
 Text steps apply to .wdl, .json and .md files under workflows/ and tests/.
+
+`noAddress` is left as upstream has it: most tasks run without an external IP. The Batch backend
+must therefore give the task VMs a network and subnetwork with Private Google Access, and Cloud
+NAT to pull images from Docker Hub.
 """
 
 import argparse
@@ -86,14 +87,6 @@ def convert_gpu_runtime(path, text):
     return OMICS_BLOCK.sub(replace, text)
 
 
-def convert_external_ip(path, text):
-    if path.suffix == ".wdl":
-        return re.sub(r"(?m)^([ \t]*)noAddress:(?![ \t]*false\b).*$", r"\1noAddress: false", text)
-    if path.suffix == ".json":
-        return re.sub(r'("[\w.]*no_address[\w]*"[ \t]*:[ \t]*)true\b', r"\1false", text)
-    return text
-
-
 def convert_cloud_provider(path, text):
     if path.suffix != ".json":
         return text
@@ -103,7 +96,6 @@ def convert_cloud_provider(path, text):
 TEXT_STEPS = {
     "references": convert_references,
     "gpu-runtime": convert_gpu_runtime,
-    "external-ip": convert_external_ip,
     "cloud-provider": convert_cloud_provider,
 }
 STEPS = [*TEXT_STEPS, "aws-only-files"]
