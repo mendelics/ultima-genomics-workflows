@@ -1,3 +1,26 @@
+# 1.38.1-mendelics.1
+
+2026-12-10 (Date of Last Commit)
+
+Updates the fork to release 1.38.1 of [`Ultimagen/healthomics-workflows`](https://github.com/Ultimagen/healthomics-workflows) (from 1.37.3), converted by `scripts/convert_to_gcp.py`. Nothing changes in the fork's own infrastructure changes.
+
+What 1.38.0 and 1.38.1 bring to this pipeline:
+
+* **Inputs renamed.** Inputs shared by VariantCalling and PGx are now set per stage: `keep_duplicates`, `add_ins_size_channel`, `optimal_coverages` and `min_variant_quality_*` became `dv_*` and `pgx_*`. The haplotype sampling inputs lost their prefix (`run_haplotype_sampling`, `ref_hapl`, `ref_gbz_for_haplotypes`, `num_haplotypes`, `include_reference_in_haplotypes`, `diploid_sampling_in_haplotypes`). `bed_graph`, `ref_files_for_tarball` and the `pgx_*` haplotype sampling inputs no longer exist. Input files written for 1.37.3 are rejected by Cromwell;
+* **PGx** no longer runs haplotype sampling, which used to run a second time only for it;
+* **CNV** computes its coverage from the CRAM and only with cn.mops, which the templates turn off (`run_cnmops = false`), and uses the filtering model v2.0.0 with decision threshold 28;
+* **Images:** `make_examples` 3.6.2, `alignment` 4.1.8, `gridss` 1.1.2, `gripss` 2.4.2, `rematcher` 1.2.1, `ugbio_*` 1.36, `str_genotyper` 1.2.1. `call_variants` stays on `ultimagenomics/ncv:5.0.0` and gains `--karyotype`.
+
+The paired-end template, `input_templates/germline_pipeline_template-PE.json`, now follows Ultima's paired-end template of each module at 1.38.1:
+
+* VariantCalling uses the `pe/v1.3` GPU-ensemble model with `model_is_gpu_ensemble = true`, so the second pass runs as one in-GPU ensemble instead of five passes of the plain model, and the new `make_examples` arguments `--haps-candidate-min-haps 1 --haps-sw-params 10,-128,-30,-30,-5`. The 1.37.3 template kept the plain `pe/v1.2` model;
+* PGx uses the `pe/v1.2.1` model trained without haplotypes;
+* `dv_single_strand_filter` stays `false`, as in Ultima's paired-end template. Ultima suggested turning it on to cut the number of candidates; that is being tested as a per-run override and is not a default yet.
+
+New references to mirror (`scripts/copy_references_s3_to_gcs.py` has them): both models above, `filtering_models/cnv_filtering_model_v2.0.0.pkl`, the two GIAB stratification BEDs the CNV stage reads and `monitor_1.2.sh`.
+
+Validation: `womtool validate` on every entry point and template. This release has not completed a run on GCP yet.
+
 # 1.37.3-mendelics.1
 
 2026-12-02 (Date of Last Commit)

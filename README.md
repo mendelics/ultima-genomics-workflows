@@ -42,14 +42,13 @@ Workflows validated on GCP: `germline_pipeline` (see its [changelog](workflows/g
 3. **Inputs.** Start from the template and replace the placeholder and the sample fields. For paired-end `germline_pipeline`:
 
    ```sh
-   CRAM=gs://<bucket>/<run>-<sample>-<barcode id>-<barcode seq>.cram   # with .crai and _1.bedGraph.gz next to it
+   CRAM=gs://<bucket>/<run>-<sample>-<barcode id>-<barcode seq>.cram   # with .crai next to it
    BASE=$(basename "$CRAM" .cram); DIR=$(dirname "$CRAM")
    sed "s#gs://ULTIMA_REFERENCES#${REFERENCES_PREFIX}#g" workflows/germline_pipeline/input_templates/germline_pipeline_template-PE.json \
      | jq --arg base "$BASE" --arg dir "$DIR" '
          .["GermlinePipeline.base_file_name"] = $base
        | .["GermlinePipeline.input_cram_bam_list"] = ["\($dir)/\($base).cram"]
-       | .["GermlinePipeline.input_cram_bam_index_list"] = ["\($dir)/\($base).cram.crai"]
-       | .["GermlinePipeline.bed_graph"] = ["\($dir)/\($base)_1.bedGraph.gz"]' > "${BASE}.inputs.json"
+       | .["GermlinePipeline.input_cram_bam_index_list"] = ["\($dir)/\($base).cram.crai"]' > "${BASE}.inputs.json"
    ```
 
 4. **Submission.** Send it to Cromwell, or use `pumbaa`:

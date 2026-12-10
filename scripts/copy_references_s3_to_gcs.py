@@ -58,14 +58,16 @@ GROUPS = {
         "hg38/hg38-blacklist.v2.bed",
         "hg38/segmental_duplications/hg38.bed.gz",
         "hg38/segmental_duplications/hg38.bed.gz.tbi",
+        "hg38/giab-stratificatons/mappability/GRCh38_lowmappabilityall.bed.gz",
+        "hg38/giab-stratificatons/SegmentalDuplications/GRCh38_segdups.bed.gz",
         "sv/gridss/ENCFF356LFX.bed",
     ],
     "common": [
-        "monitor_1.0.sh",
+        "monitor_1.2.sh",
     ],
-    # EfficientDV paired-end model + pangenome haplotype sampling (also used by PGx).
+    # EfficientDV paired-end model (GPU ensemble) + pangenome haplotype sampling.
     "dv": [
-        "deepvariant/model/germline/wgs/pe/v1.2/ultimagen-germline-wgs-pe-v1.2.onnx",
+        "deepvariant/model/germline/wgs/pe/v1.3/ultimagen-germline-wgs-pe-v1.3.gpu-ens.onnx",
         "hg38/hprc-pangenomes/hprc-v1.1-mc-grch38.hapl",
         "hg38/hprc-pangenomes/hprc-v1.1-mc-grch38.gbz",
     ],
@@ -73,25 +75,26 @@ GROUPS = {
         "sample_data/str_genotyper/clinical_variant_catalog.json",
     ],
     "cnv": [
-        "filtering_models/cnv_filtering_model_pe_v1.0.1.pkl",
+        "filtering_models/cnv_filtering_model_v2.0.0.pkl",
+    ],
+    # Only with run_cnmops, which the templates turn off.
+    "cnv_cnmops": [
         "hg38/germline_CNV_cohort/pe_v1.0/solaris_max_pe_66samples_cohort_v1.0.plus_female.ploidy",
     ],
     "hla": [
         "hla/t1k_index_hladb_v3.63.0.tar.gz",
+    ],
+    # PGx calls without haplotype sampling, so it has its own paired-end model.
+    "pgx": [
+        "deepvariant/model/germline/wgs/pe/v1.2.1/ultimagen-germline-wgs-pe-no-haps-v1.2.1.onnx",
     ],
     "segdup": [
         "hg38/segmental_duplications/background_regions/hg38.bg.bed.gz",
         "hg38/segmental_duplications/parascopy_model_261011/model.tar.gz",
         "deepvariant/model/germline/segdup_1.0/model_dyn_1500.onnx",
     ],
-    # Extra FASTAs the PGx templates put in ref_files_for_tarball (reference cache for CRAMs
-    # aligned to other builds). Not needed for CRAMs aligned to GRCh38_GIABv3_hs38d1.
-    "pgx_extra_refs": [
-        "hg38/v0/Homo_sapiens_assembly38.fasta",
-        "hg38/hg38_no_alt/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna",
-    ],
 }
-DEFAULT_GROUPS = ["genome", "common", "dv", "str", "cnv", "hla", "segdup"]
+DEFAULT_GROUPS = ["genome", "common", "dv", "str", "cnv", "hla", "pgx", "segdup"]
 
 
 def log(msg):
