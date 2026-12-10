@@ -42,5 +42,5 @@
     "SVPipeline.repeat_mask_file": "gs://ULTIMA_REFERENCES/sv/gripss/repeat_mask_data.38.fa.gz",
     "SVPipeline.create_md5_checksum_outputs": false,
     "SVPipeline.cloud_provider_override": "gcp",
-    "SVPipeline.monitoring_script_input": "gs://ULTIMA_REFERENCES/monitor_1.0.sh"
+    "SVPipeline.monitoring_script_input": "gs://ULTIMA_REFERENCES/monitor_1.2.sh"
 }

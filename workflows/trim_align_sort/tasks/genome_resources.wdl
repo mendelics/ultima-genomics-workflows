@@ -54,6 +54,16 @@ workflow GenomeResourcesWorkflow {
         "trim_align_sort_coverage_intervals": "gs://ULTIMA_REFERENCES/interval_lists/coverage_intervals.hg38.tar.gz",
         "ua_index": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1/GRCh38_GIABv3_hs38d1-v45-79372c0.uai"
 },
+      "hg38_nist_v3_with_decoy_taps": {
+        "ref_alt": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1/GRCh38_GIABv3_hs38d1.fasta.alt",
+        "ref_dict": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1_meth/GRCh38_GIABv3_hs38d1_Lambda_pUC19.dict",
+        "ref_fasta": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1_meth/GRCh38_GIABv3_hs38d1_Lambda_pUC19.fasta",
+        "ref_fasta_index": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1_meth/GRCh38_GIABv3_hs38d1_Lambda_pUC19.fasta.fai",
+        "trim_align_sort_coverage_intervals": "gs://ULTIMA_REFERENCES/interval_lists/coverage_intervals.hg38.tar.gz",
+        "ua_index": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1_meth/GRCh38_GIABv3_hs38d1_Lambda_pUC19.fasta.uai",
+        "ua_meth_index_c2t": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1_meth/GRCh38_GIABv3_hs38d1_Lambda_pUC19.fasta.uai.c2t",
+        "ua_meth_index_g2a": "gs://ULTIMA_REFERENCES/hg38/v3_hs38d1_meth/GRCh38_GIABv3_hs38d1_Lambda_pUC19.fasta.uai.g2a"
+},
       "hg38_no_alt": {
         "ref_alt": "gs://ULTIMA_REFERENCES/hg38/hg38_no_alt/empty_file",
         "ref_dict": "gs://ULTIMA_REFERENCES/hg38/hg38_no_alt/GCA_000001405.15_GRCh38_no_alt_analysis_set.dict",

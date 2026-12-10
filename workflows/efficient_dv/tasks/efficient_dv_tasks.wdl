@@ -703,6 +703,7 @@ task QCReport{
     File input_vcf
     File input_vcf_index
     File? callable_bed
+    String? karyotype
     String output_prefix
     File ref
     String docker
@@ -726,6 +727,7 @@ task QCReport{
         --input_file "~{output_prefix}.pass.vcf.gz" \
         --reference ~{ref} \
         ~{"--hcr_bed " + callable_bed} \
+        ~{"--karyotype " + karyotype} \
         --output_prefix "~{output_prefix}" \
         --output_metrics_h5
 

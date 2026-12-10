@@ -8,6 +8,7 @@ struct GlobalVariables {
   String ugbio_core_docker
   String ugbio_cnv_docker
   String ugbio_filtering_docker
+  String mosdepth_docker
 }
 workflow Globals {
   input {
@@ -15,10 +16,11 @@ workflow Globals {
         "ubuntu_docker": "ubuntu:focal",
         "broad_gatk_docker": "broadinstitute/gatk:4.6.0.0",
         "bcftools_docker": "staphb/bcftools:1.19",
-        "monitoring_script": "gs://ULTIMA_REFERENCES/monitor_1.0.sh",
-        "ugbio_core_docker": "ultimagenomics/ugbio_core:1.33.0",
-        "ugbio_cnv_docker": "ultimagenomics/ugbio_cnv:1.33.0",
-        "ugbio_filtering_docker": "ultimagenomics/ugbio_filtering:1.33.1"
+        "monitoring_script": "gs://ULTIMA_REFERENCES/monitor_1.2.sh",
+        "ugbio_core_docker": "ultimagenomics/ugbio_core:1.36.0",
+        "ugbio_cnv_docker": "ultimagenomics/ugbio_cnv:1.36.1",
+        "ugbio_filtering_docker": "ultimagenomics/ugbio_filtering:1.36.0",
+        "mosdepth_docker": "quay.io/biocontainers/mosdepth:0.3.14--h87be163_2"
 }
 }
 

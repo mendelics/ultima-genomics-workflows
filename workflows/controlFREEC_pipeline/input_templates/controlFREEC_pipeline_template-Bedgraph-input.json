@@ -44,5 +44,5 @@
         "<normal>_1.bedGraph.gz"
     ],
     "SomaticCNVCallingControlFREEC.cnv_lcr_file": "gs://ULTIMA_REFERENCES/hg38/UG-High-Confidence-Regions/v2.1/ug_cnv_lcr.bed",
-    "SomaticCNVCallingControlFREEC.monitoring_script_input": "gs://ULTIMA_REFERENCES/monitor_1.0.sh"
+    "SomaticCNVCallingControlFREEC.monitoring_script_input": "gs://ULTIMA_REFERENCES/monitor_1.2.sh"
 }
