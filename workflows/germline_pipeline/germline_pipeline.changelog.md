@@ -17,6 +17,8 @@ Thirteen short CPU tasks had no `preemptible` in their runtime, so GCP Batch alw
 
 The paired-end template now gives SV, HLA, CNV, PGx and STR two spot attempts (`sv_`, `hla_` and `cnv_preemptible_tries_override`, `pgx_` and `str_preemptible_tries`). They defaulted to one, so a single preemption sent the retry to on-demand; in the 43x run those retries took 18.4 VM-hours. VariantCalling and SegDup keep 2 and 3.
 
+`call_variants` (and `UGSerializeONNX`, so that a serialized TensorRT engine matches the GPU that loads it) runs on an NVIDIA L4 in a `g2-standard-8` instead of a T4, through a new `l4-gpu` step of `scripts/convert_to_gcp.py`. Upstream's `gpuType` names a T4, but HealthOmics ignores it and tries the L4 first. In the 15x run, `call_variants` kept the T4 100% busy for 9.2 h while using 40% of its 8 vCPU, so the GPU sets the pace. An earlier GCP run on an L4 did 2,851 inferences/s against 1,744 on the T4. At list prices the L4 machine costs about 1.2 times as much per hour, so `call_variants` should take about 40% less time and cost about a quarter less per sample. It stays on-demand.
+
 This release has not completed a run on GCP yet.
 
 # 1.38.1-mendelics.1

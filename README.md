@@ -15,7 +15,8 @@ Fork of [Ultimagen/healthomics-workflows](https://github.com/Ultimagen/healthomi
 The conversion is done by `scripts/convert_to_gcp.py`, which is idempotent. With `--check`, which the CI runs, it fails if anything is left to convert.
 
 - **References:** paths in Ultima's resource bucket (`s3://ultimagen-workflow-resources-us-east-1/...`) become the `gs://ULTIMA_REFERENCES/...` placeholder, with the same keys. The build replaces the placeholder with the GCS mirror (`REFERENCES_PREFIX`), so the repository names no bucket of ours. The placeholder is not a valid bucket name, so a WDL used without the build fails right away. Broad's references go to `gs://gcp-public-data--broad-references`.
-- **GPU:** in `call_variants`, CPU and memory only existed inside `omicsResourceFallbackOrder`, a key only HealthOmics understands. They are now declared directly (8 vCPU and 24 GB by default, next to 1 T4). Without them GCP Batch starts the VM with 1 vCPU and 1 GB.
+- **GPU:** in `call_variants`, CPU and memory only existed inside `omicsResourceFallbackOrder`, a key only HealthOmics understands. They are now declared directly (8 vCPU and 24 GB by default). Without them GCP Batch starts the VM with 1 vCPU and 1 GB.
+- **L4:** the EfficientDV GPU tasks run on an NVIDIA L4 in a G2 machine (`g2-standard-<cpu>`, so `call_variants_cpus` must be a G2 size such as 8) instead of the T4 that upstream's `gpuType` names. HealthOmics ignores that key and tries the L4 first. `call_variants` keeps the GPU fully busy, and the L4 does the same work faster and for less per sample.
 - **Templates:** `cloud_provider_override` is `"gcp"`.
 - **Disks:** tasks that copy a whole CRAM to their disk (CNV, SegDup, STR, HLA and PGx depth) get an SSD disk instead of an HDD one. HealthOmics ignores `disks`; on GCP an HDD disk writes at a speed proportional to its size, and copying a 98 GB CRAM took up to 5.6 h before the tool started.
 - **Spot:** short CPU tasks that upstream leaves without `preemptible` (haplotype sampling, EfficientDV post-processing and QC) get two spot attempts before an on-demand one. Without the key, GCP Batch always ran them on-demand. The GPU `call_variants` task stays on-demand.
@@ -70,7 +71,7 @@ Workflows validated on GCP: `germline_pipeline` (see its [changelog](workflows/g
    ```
 
 Cromwell needs:
-- a GCP Batch backend with T4 quota in the region;
+- a GCP Batch backend with NVIDIA L4 quota in the region;
 - a network that exists in the project, if the backend names one;
 - call caching on, so a resubmission after a failure reuses the tasks that already finished.
 

@@ -439,7 +439,8 @@ task UGCallVariants{
   runtime {
     disks: "local-disk " + disk_size + " LOCAL"
     docker: docker
-    gpuType: "nvidia-tesla-t4"
+    gpuType: "nvidia-l4"
+    predefinedMachineType: "g2-standard-" + num_cpus
     gpuCount: num_gpus
     cpu: num_cpus
     memory: "~{mem} GB"
@@ -513,7 +514,8 @@ task UGSerializeONNX {
     cpu: num_cpus
     disks: "local-disk " + disk_size + " LOCAL"
     docker: docker
-    gpuType: "nvidia-tesla-t4"
+    gpuType: "nvidia-l4"
+    predefinedMachineType: "g2-standard-" + num_cpus
     gpuCount: num_gpus
     acceleratorType: gpu_type #!UnknownRuntimeKey
     acceleratorCount: num_gpus #!UnknownRuntimeKey

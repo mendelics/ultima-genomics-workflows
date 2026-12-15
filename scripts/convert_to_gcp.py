@@ -23,6 +23,10 @@ Steps (all by default; pick some with --steps):
                   one. HealthOmics ignores `disks`, so upstream never sized them for GCP, where
                   an HDD (pd-standard) disk writes at a speed proportional to its size: on disks
                   of 104 to 160 GB, copying a 98 GB CRAM took 2.8 to 5.6 h before the tool ran.
+  l4-gpu          the EfficientDV GPU tasks run on an NVIDIA L4 (G2 machine, g2-standard-<cpu>)
+                  instead of the T4 that upstream's `gpuType` names. HealthOmics ignores that
+                  key and tries the L4 first; on GCP call_variants kept the T4 100% busy and ran
+                  1.6x faster on an L4, which costs less per sample even at a higher hourly price.
   spot-tasks      short CPU tasks whose runtime has no `preemptible` get two spot attempts
                   before an on-demand one. Without the key they always ran on-demand: in a
                   germline_pipeline run they were haplotype sampling, post-processing and QC,
@@ -190,9 +194,42 @@ def convert_spot_tasks(path, text):
     return "".join(out)
 
 
+# EfficientDV GPU tasks. Upstream's `gpuType` names a T4, but HealthOmics ignores it and tries an L4
+# first (gpu_tier_order). On GCP an L4 needs a G2 machine, which has 4 GB per vCPU, so `cpu` must be a
+# G2 size (4, 8, 12, 16, 24, 32, 48 or 96) and `memory` at most 4 GB per vCPU; the defaults (8 vCPU,
+# 24 GB) fit g2-standard-8. UGSerializeONNX goes with UGCallVariants because a TensorRT engine
+# serialized on one GPU architecture does not load on another.
+L4_TASKS = {"UGCallVariants", "UGSerializeONNX"}
+T4_GPU = re.compile(r'^([ \t]*)gpuType:[ \t]*"nvidia-tesla-t4"[ \t]*\n', re.M)
+L4_GPU = re.compile(r'^[ \t]*gpuType:[ \t]*"nvidia-l4"', re.M)
+
+
+def convert_l4_gpu(path, text):
+    if path.suffix != ".wdl":
+        return text
+    starts = [m.start() for m in TOP_LEVEL.finditer(text)] + [len(text)]
+    out = [text[: starts[0]]]
+    for begin, end in zip(starts, starts[1:]):
+        block = text[begin:end]
+        name = TASK_NAME.match(block)
+        if name and name.group(1) in L4_TASKS:
+            if T4_GPU.search(block):
+                block = T4_GPU.sub(
+                    lambda m: f'{m.group(1)}gpuType: "nvidia-l4"\n'
+                    f'{m.group(1)}predefinedMachineType: "g2-standard-" + num_cpus\n',
+                    block,
+                    count=1,
+                )
+            elif not L4_GPU.search(block):
+                sys.exit(f"{path}: task {name.group(1)} has no T4 or L4 gpuType; convert it by hand")
+        out.append(block)
+    return "".join(out)
+
+
 TEXT_STEPS = {
     "references": convert_references,
     "gpu-runtime": convert_gpu_runtime,
+    "l4-gpu": convert_l4_gpu,
     "cloud-provider": convert_cloud_provider,
     "ssd-disks": convert_ssd_disks,
     "spot-tasks": convert_spot_tasks,
