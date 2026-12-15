@@ -303,6 +303,7 @@ task KmerCountingKMC {
         cpu: cores
         memory: mem_gb + " GB"
         disks: "local-disk " + disk_size_gb + " SSD"
+        preemptible: 2
     }
 }
 
@@ -349,6 +350,7 @@ task SampleHaplotypes {
         cpu: cores
         memory: mem_gb + " GB"
         disks: "local-disk " + disk_size_gb + " SSD"
+        preemptible: 2
     }
 }
 
@@ -384,6 +386,7 @@ task ExtractPathsFasta {
         cpu: cores
         memory: mem_gb + " GB"
         disks: "local-disk " + disk_size_gb + " SSD"
+        preemptible: 2
     }
 }
 
@@ -422,6 +425,7 @@ task SlidingWindows {
         cpu: cores
         memory: mem_gb + " GB"
         disks: "local-disk " + disk_size_gb + " SSD"
+        preemptible: 2
     }
 }
 
@@ -479,5 +483,6 @@ task Minimap2Align {
         cpu: map_cores + sort_cores
         memory: mem_gb + " GB"
         disks: "local-disk " + disk_size_gb + " SSD"
+        preemptible: 2
     }
 }

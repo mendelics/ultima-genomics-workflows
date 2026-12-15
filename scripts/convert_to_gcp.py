@@ -23,6 +23,10 @@ Steps (all by default; pick some with --steps):
                   one. HealthOmics ignores `disks`, so upstream never sized them for GCP, where
                   an HDD (pd-standard) disk writes at a speed proportional to its size: on disks
                   of 104 to 160 GB, copying a 98 GB CRAM took 2.8 to 5.6 h before the tool ran.
+  spot-tasks      short CPU tasks whose runtime has no `preemptible` get two spot attempts
+                  before an on-demand one. Without the key they always ran on-demand: in a
+                  germline_pipeline run they were haplotype sampling, post-processing and QC,
+                  each under 1.5 h.
   aws-only-files  AWS-only content is deleted: the HealthOmics terraform, the HealthOmics
                   scripts, the GitHub workflow that runs their validators and each workflow's
                   *_params_def.json (HealthOmics parameter template).
@@ -140,11 +144,58 @@ def convert_ssd_disks(path, text):
     return "".join(out)
 
 
+# CPU tasks that upstream leaves without `preemptible`, so GCP Batch always ran them on-demand.
+# All are short (under 1.5 h each in a germline_pipeline run), so a preemption costs little. The
+# GPU call_variants task is left out on purpose: it runs for hours and a preemption loses it all.
+SPOT_TASKS = {
+    # haplotype sampling, before make_examples
+    "ConvertCramToFastq",
+    "KmerCountingKMC",
+    "SampleHaplotypes",
+    "ExtractPathsFasta",
+    "SlidingWindows",
+    "Minimap2Align",
+    # EfficientDV helpers, post-processing and QC
+    "ScatterIntervalList",
+    "IntervalListTotalLength",
+    "FastaLengthFromIndex",
+    "UGPostProcessing",
+    "QCReport",
+    "RemoveRefCalls",
+    "CallROH",
+}
+SPOT_TRIES = 2
+
+RUNTIME_BLOCK = re.compile(r"^[ \t]*runtime[ \t]*\{[ \t]*\n(?P<body>.*?)(?=^[ \t]*\}[ \t]*$)", re.M | re.S)
+
+
+def convert_spot_tasks(path, text):
+    if path.suffix != ".wdl":
+        return text
+    starts = [m.start() for m in TOP_LEVEL.finditer(text)] + [len(text)]
+    out = [text[: starts[0]]]
+    for begin, end in zip(starts, starts[1:]):
+        block = text[begin:end]
+        name = TASK_NAME.match(block)
+        if name and name.group(1) in SPOT_TASKS:
+            runtime = RUNTIME_BLOCK.search(block)
+            if not runtime or re.search(r"^[ \t]*gpu", runtime.group("body"), re.M):
+                sys.exit(f"{path}: task {name.group(1)} has no CPU-only runtime block; convert it by hand")
+            body = runtime.group("body")
+            if not re.search(r"^[ \t]*preemptible[ \t]*:", body, re.M):
+                indent = re.match(r"[ \t]*", next(l for l in body.splitlines() if l.strip())).group(0)
+                at = runtime.end("body")
+                block = f"{block[:at]}{indent}preemptible: {SPOT_TRIES}\n{block[at:]}"
+        out.append(block)
+    return "".join(out)
+
+
 TEXT_STEPS = {
     "references": convert_references,
     "gpu-runtime": convert_gpu_runtime,
     "cloud-provider": convert_cloud_provider,
     "ssd-disks": convert_ssd_disks,
+    "spot-tasks": convert_spot_tasks,
 }
 STEPS = [*TEXT_STEPS, "aws-only-files"]
 

@@ -114,6 +114,7 @@ task RemoveRefCalls {
     docker: bcftools_docker
     noAddress: no_address
     maxRetries: 1
+    preemptible: 2
   }
    output {
     File monitoring_log = "monitoring.log"
@@ -167,6 +168,7 @@ task CallROH {
     docker: docker
     noAddress: no_address
     maxRetries: 1
+    preemptible: 2
   }
    output {
     File monitoring_log = "monitoring.log"

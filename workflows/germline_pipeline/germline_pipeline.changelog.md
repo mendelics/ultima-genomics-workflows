@@ -11,7 +11,13 @@ HealthOmics ignores `disks`, so upstream never sized them for GCP, where an HDD 
 * the five CNV tasks run one after another, each copying the CRAM again: 4.4 h in the depth track, then 5.3 h in `SplitReadCnvCandidates`, and so on. On a 15x sample (47 GB CRAM) the five took 18 of the run's 18.7 h;
 * the copies, and the attempts preempted while copying, took 317 of the run's 864 vCPU-hours. SegDup's two 20-vCPU tasks sat idle for about 4 h each.
 
-On SSD, in a rerun of the 43x sample, `DepthOfCoverage` and `PairCnvCandidates` copied the CRAM in 13 and 11 min (126 and 154 MB/s), and `PairCnvCandidates` finished in 28 min. An SSD disk costs about four times as much per GB-hour as an HDD one, which at these sizes and durations is cents per run. This release has not completed a run on GCP yet.
+On SSD, in a rerun of the 43x sample, `DepthOfCoverage` and `PairCnvCandidates` copied the CRAM in 13 and 11 min (126 and 154 MB/s), and `PairCnvCandidates` finished in 28 min. An SSD disk costs about four times as much per GB-hour as an HDD one, which at these sizes and durations is cents per run.
+
+Thirteen short CPU tasks had no `preemptible` in their runtime, so GCP Batch always ran them on-demand: haplotype sampling (`ConvertCramToFastq`, `KmerCountingKMC`, `SampleHaplotypes`, `ExtractPathsFasta`, `SlidingWindows`, `Minimap2Align`) and EfficientDV's `ScatterIntervalList`, `IntervalListTotalLength`, `FastaLengthFromIndex`, `UGPostProcessing`, `QCReport`, `RemoveRefCalls` and `CallROH`. A new step of `scripts/convert_to_gcp.py`, `spot-tasks`, gives them two spot attempts before an on-demand one. Each ran for under 1.5 h, and on spot they cost about a fifth as much. The GPU `call_variants` task stays on-demand: it runs for hours, and a preemption loses all it did.
+
+The paired-end template now gives SV, HLA, CNV, PGx and STR two spot attempts (`sv_`, `hla_` and `cnv_preemptible_tries_override`, `pgx_` and `str_preemptible_tries`). They defaulted to one, so a single preemption sent the retry to on-demand; in the 43x run those retries took 18.4 VM-hours. VariantCalling and SegDup keep 2 and 3.
+
+This release has not completed a run on GCP yet.
 
 # 1.38.1-mendelics.1
 

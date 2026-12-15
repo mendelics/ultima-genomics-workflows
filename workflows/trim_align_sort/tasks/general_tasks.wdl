@@ -456,6 +456,7 @@ task ScatterIntervalList {
         memory: "6 GB"
         docker: docker
         noAddress: no_address
+        preemptible: 2
     }
 }
 
@@ -566,6 +567,7 @@ task IntervalListTotalLength {
     disks: "local-disk " + 4 + " HDD"
     docker: docker
     noAddress: no_address
+    preemptible: 2
   }
 }
 
@@ -593,6 +595,7 @@ task FastaLengthFromIndex {
     disks: "local-disk " + 4 + " HDD"
     docker: docker
     noAddress: no_address
+    preemptible: 2
   }
 }
 
@@ -741,6 +744,7 @@ task ConvertCramToFastq {
         cpu: cores
         memory: mem_gb + " GB"
         disks: "local-disk " + disk_size_gb + " SSD"
+        preemptible: 2
     }
 }
 

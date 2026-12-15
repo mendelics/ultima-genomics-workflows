@@ -51,6 +51,7 @@
     "GermlinePipeline.skip_filtering": false,
     "GermlinePipeline.skip_figure_generation": false,
     "GermlinePipeline.cnv_create_md5_checksum_outputs": false,
+    "GermlinePipeline.cnv_preemptible_tries_override": 2,
 
     "GermlinePipeline.is_paired_end": true,
     "GermlinePipeline.extended_mate_recovery_max_ref_span": 500,
@@ -59,6 +60,7 @@
     "GermlinePipeline.sv_num_shards": 50,
     "GermlinePipeline.sv_scatter_intervals_break": 10000000,
     "GermlinePipeline.sv_max_reads_per_partition": 1500,
+    "GermlinePipeline.sv_preemptible_tries_override": 2,
     "GermlinePipeline.max_reads_per_working_area": 50000,
     "GermlinePipeline.max_num_haps": 40,
     "GermlinePipeline.min_base": 0,
@@ -85,6 +87,7 @@
     "GermlinePipeline.min_score_ratio": 0.85,
     "GermlinePipeline.spanning_flank_bases": 5,
     "GermlinePipeline.str_min_mapping_quality": 1,
+    "GermlinePipeline.str_preemptible_tries": 2,
     "GermlinePipeline.threads": 2,
     "GermlinePipeline.output_detailed_csv": true,
     "GermlinePipeline.output_summary_csv": true,
@@ -93,6 +96,7 @@
     "GermlinePipeline.micro_allele_min_reads": 10,
 
     "GermlinePipeline.t1k_index_tar": "gs://ULTIMA_REFERENCES/hla/t1k_index_hladb_v3.63.0.tar.gz",
+    "GermlinePipeline.hla_preemptible_tries_override": 2,
 
     "GermlinePipeline.gene_symbols": [
         "ABCG2", "CACNA1S", "CFTR", "CYP2B6", "CYP2C19", "CYP2C9", "CYP2D6", "CYP3A4", "CYP3A5", "CYP4F2", "DPYD", "G6PD",
@@ -111,6 +115,7 @@
     "GermlinePipeline.pgx_min_variant_quality_non_hmer_indels": 0,
     "GermlinePipeline.pgx_min_variant_quality_snps": 0,
     "GermlinePipeline.pgx_ug_make_examples_extra_args": "--channels hmer_deletion_quality,hmer_insertion_quality,non_hmer_insertion_quality --max-ins-size 50",
+    "GermlinePipeline.pgx_preemptible_tries": 2,
 
     "GermlinePipeline.segdup_model_onnx": "gs://ULTIMA_REFERENCES/deepvariant/model/germline/segdup_1.0/model_dyn_1500.onnx",
     "GermlinePipeline.cn_model": "gs://ULTIMA_REFERENCES/hg38/segmental_duplications/parascopy_model_261011/model.tar.gz",

@@ -685,6 +685,7 @@ task UGPostProcessing{
     disks: "local-disk " + disk_size + " HDD"
     docker: docker
     noAddress: no_address
+    preemptible: 2
   }
   output {
     File monitoring_log = "monitoring.log"
@@ -738,6 +739,7 @@ task QCReport{
     disks: "local-disk " + disk_size + " HDD"
     docker: docker
     noAddress: no_address
+    preemptible: 2
   }
   output {
     File monitoring_log = "monitoring.log"

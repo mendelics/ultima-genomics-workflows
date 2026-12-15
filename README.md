@@ -18,6 +18,7 @@ The conversion is done by `scripts/convert_to_gcp.py`, which is idempotent. With
 - **GPU:** in `call_variants`, CPU and memory only existed inside `omicsResourceFallbackOrder`, a key only HealthOmics understands. They are now declared directly (8 vCPU and 24 GB by default, next to 1 T4). Without them GCP Batch starts the VM with 1 vCPU and 1 GB.
 - **Templates:** `cloud_provider_override` is `"gcp"`.
 - **Disks:** tasks that copy a whole CRAM to their disk (CNV, SegDup, STR, HLA and PGx depth) get an SSD disk instead of an HDD one. HealthOmics ignores `disks`; on GCP an HDD disk writes at a speed proportional to its size, and copying a 98 GB CRAM took up to 5.6 h before the tool started.
+- **Spot:** short CPU tasks that upstream leaves without `preemptible` (haplotype sampling, EfficientDV post-processing and QC) get two spot attempts before an on-demand one. Without the key, GCP Batch always ran them on-demand. The GPU `call_variants` task stays on-demand.
 - **Removed:** the HealthOmics terraform and scripts, the GitHub workflow that ran their validators, and each workflow's `*_params_def.json`.
 
 `noAddress` is not converted: as in upstream, most tasks run on VMs without an external IP. The Cromwell backend must give the task VMs a network and subnetwork with Private Google Access, and Cloud NAT to pull the images from Docker Hub. Without them those VMs fail at creation.
