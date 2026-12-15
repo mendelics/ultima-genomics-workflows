@@ -160,7 +160,7 @@ task ExtractCoverageOverCramByLoci {
             preemptible: "~{preemptibles}"
             cpu: cpus
             memory: "~{memory_gb} GB"
-            disks: "local-disk " + ceil(disk_size) + " HDD"
+            disks: "local-disk " + ceil(disk_size) + " SSD"
             docker: docker
             noAddress: no_address
         }

@@ -393,7 +393,7 @@ task GenotypeSTR {
         docker: docker
         cpu: threads
         memory: "~{memory_gb} GB"
-        disks: "local-disk ~{disk_gb} HDD"
+        disks: "local-disk ~{disk_gb} SSD"
         preemptible: preemptible_tries
         noAddress: no_address
         maxRetries: 1

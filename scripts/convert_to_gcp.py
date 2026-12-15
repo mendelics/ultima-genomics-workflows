@@ -19,6 +19,10 @@ Steps (all by default; pick some with --steps):
                   declared: without them GCP Batch starts the T4 VM with 1 vCPU and 1 GB and
                   call_variants is OOM-killed.
   cloud-provider  input templates set cloud_provider_override to "gcp" instead of "aws".
+  ssd-disks       tasks that copy a whole CRAM to their disk get an SSD disk instead of an HDD
+                  one. HealthOmics ignores `disks`, so upstream never sized them for GCP, where
+                  an HDD (pd-standard) disk writes at a speed proportional to its size: on disks
+                  of 104 to 160 GB, copying a 98 GB CRAM took 2.8 to 5.6 h before the tool ran.
   aws-only-files  AWS-only content is deleted: the HealthOmics terraform, the HealthOmics
                   scripts, the GitHub workflow that runs their validators and each workflow's
                   *_params_def.json (HealthOmics parameter template).
@@ -93,10 +97,52 @@ def convert_cloud_provider(path, text):
     return re.sub(r'("[\w.]*cloud_provider_override"[ \t]*:[ \t]*)"aws"', r'\1"gcp"', text)
 
 
+# Tasks that localize the whole input CRAM, by task name, wherever a workflow folder has a copy.
+# On a run of a 98 GB CRAM, the copy alone took 2.8 to 5.6 h on each of these tasks' HDD disks,
+# while ConvertCramToFastq, whose disk upstream already makes SSD, copied it in 13 min.
+SSD_TASKS = {
+    "ExtractCoverageOverCramByLoci",  # CNV DepthTrack (and the cn.mops coverage)
+    "SplitReadCnvCandidates",
+    "PairCnvCandidates",
+    "PoolReads",  # SegDup
+    "CallCNV",  # SegDup
+    "ParascopyCall",  # SegDup
+    "LpaCaller",  # SegDup
+    "GenotypeSTR",
+    "T1KHLAGenotyping",
+    "T1KKIRGenotyping",
+    "DepthOfCoverage",  # PGx
+}
+
+# A task runs from its `task` line to the next top-level definition: a command block may have a
+# `}` in column 0, so the closing brace does not mark its end.
+TOP_LEVEL = re.compile(r"^(?:task|workflow|struct)\b", re.M)
+TASK_NAME = re.compile(r"^task[ \t]+(\w+)")
+HDD_DISKS = re.compile(r'^([ \t]*disks:[^\n]*?)\bHDD\b', re.M)
+SSD_DISKS = re.compile(r'^[ \t]*disks:[^\n]*\bSSD\b', re.M)
+
+
+def convert_ssd_disks(path, text):
+    if path.suffix != ".wdl":
+        return text
+    starts = [m.start() for m in TOP_LEVEL.finditer(text)] + [len(text)]
+    out = [text[: starts[0]]]
+    for begin, end in zip(starts, starts[1:]):
+        block = text[begin:end]
+        name = TASK_NAME.match(block)
+        if name and name.group(1) in SSD_TASKS:
+            block, n = HDD_DISKS.subn(r"\1SSD", block)
+            if n == 0 and not SSD_DISKS.search(block):
+                sys.exit(f"{path}: task {name.group(1)} has no HDD or SSD `disks`; convert it by hand")
+        out.append(block)
+    return "".join(out)
+
+
 TEXT_STEPS = {
     "references": convert_references,
     "gpu-runtime": convert_gpu_runtime,
     "cloud-provider": convert_cloud_provider,
+    "ssd-disks": convert_ssd_disks,
 }
 STEPS = [*TEXT_STEPS, "aws-only-files"]
 

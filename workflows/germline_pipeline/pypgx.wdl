@@ -466,7 +466,7 @@ task DepthOfCoverage {
   runtime {
     memory: "4 GB"
     cpu: 2
-    disks: "local-disk " + disk_size + " HDD"
+    disks: "local-disk " + disk_size + " SSD"
     docker: docker
     preemptible: preemptible_tries
     noAddress: no_address_override

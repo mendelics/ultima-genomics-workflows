@@ -1053,7 +1053,7 @@ task SplitReadCnvCandidates {
     runtime {
         preemptible: preemptible_tries
         memory: "16 GiB"
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
         docker: docker
         noAddress: no_address
         cpu: cpus
@@ -1158,7 +1158,7 @@ task PairCnvCandidates {
     runtime {
         preemptible: preemptible_tries
         memory: "16 GiB"
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
         docker: docker
         noAddress: no_address
         cpu: cpus

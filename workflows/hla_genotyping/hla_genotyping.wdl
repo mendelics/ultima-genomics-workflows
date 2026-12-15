@@ -217,7 +217,7 @@ task T1KHLAGenotyping {
         preemptible: preemptible_tries
         memory: "16 GiB"
         cpu: 4
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
         docker: docker
         noAddress: no_address
     }
@@ -275,7 +275,7 @@ task T1KKIRGenotyping {
         preemptible: preemptible_tries
         memory: "16 GiB"
         cpu: 4
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
         docker: docker
         noAddress: no_address
     }
