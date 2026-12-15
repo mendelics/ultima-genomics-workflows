@@ -34,7 +34,7 @@ The paired-end template, `input_templates/germline_pipeline_template-PE.json`, n
 
 New references to mirror (`scripts/copy_references_s3_to_gcs.py` has them): both models above, `filtering_models/cnv_filtering_model_v2.0.0.pkl`, the two GIAB stratification BEDs the CNV stage reads and `monitor_1.2.sh`.
 
-Validation: `womtool validate` on every entry point and template. This release has not completed a run on GCP yet.
+Validation: `womtool validate` on every entry point and template, and a complete run on GCP, without external IPs, of a 15x paired-end WGS sample with the paired-end template and `dv_single_strand_filter` overridden to `true`.
 
 # 1.37.3-mendelics.1
 
