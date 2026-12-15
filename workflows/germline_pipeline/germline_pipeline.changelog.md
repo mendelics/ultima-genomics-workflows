@@ -2,16 +2,16 @@
 
 2026-12-15 (Date of Last Commit)
 
-Tasks that copy the whole CRAM to their disk now get an SSD disk instead of an HDD one: the CNV depth track (`ExtractCoverageOverCramByLoci`), `SplitReadCnvCandidates` and `PairCnvCandidates`; SegDup's `PoolReads`, `CallCNV`, `ParascopyCall` and `LpaCaller`; `GenotypeSTR`; HLA's `T1KHLAGenotyping` and `T1KKIRGenotyping`; and PGx's `DepthOfCoverage`. A new step of `scripts/convert_to_gcp.py`, `ssd-disks`, makes the change, so it reaches every workflow folder with a copy of these tasks and survives upstream merges. Disk sizes do not change.
+Tasks that copy the whole CRAM to their disk now get an SSD disk instead of an HDD one: in CNV, the depth track (`ExtractCoverageOverCramByLoci`), `SplitReadCnvCandidates`, `PairCnvCandidates`, `AnnotateWithSplitReadsInfo` and `RefineCNVBreakpoints`; SegDup's `PoolReads`, `CallCNV`, `ParascopyCall` and `LpaCaller`; `GenotypeSTR`; HLA's `T1KHLAGenotyping` and `T1KKIRGenotyping`; and PGx's `DepthOfCoverage`. A new step of `scripts/convert_to_gcp.py`, `ssd-disks`, makes the change, so it reaches every workflow folder with a copy of these tasks and survives upstream merges. Disk sizes do not change.
 
 HealthOmics ignores `disks`, so upstream never sized them for GCP, where an HDD (pd-standard) disk writes at a speed proportional to its size. In a run of 1.38.1-mendelics.1 on a 43x paired-end WGS sample (98 GB CRAM):
 
 * each of these tasks spent 2.8 to 5.6 h copying the CRAM (5 to 10 MB/s) on disks of 104 to 160 GB. `ConvertCramToFastq`, whose 293 GB disk upstream already makes SSD, copied the same CRAM in 13 min (126 MB/s);
 * after the copy, `GenotypeSTR`, `LpaCaller` and `DepthOfCoverage` worked for 1 to 5 min;
-* in the CNV stage the copies run one after another: 4.4 h in the depth track, then 5.3 h in `SplitReadCnvCandidates`, then again in `PairCnvCandidates`;
+* the five CNV tasks run one after another, each copying the CRAM again: 4.4 h in the depth track, then 5.3 h in `SplitReadCnvCandidates`, and so on. On a 15x sample (47 GB CRAM) the five took 18 of the run's 18.7 h;
 * the copies, and the attempts preempted while copying, took 317 of the run's 864 vCPU-hours. SegDup's two 20-vCPU tasks sat idle for about 4 h each.
 
-At the speed per GB the SSD reached, the copy should take 25 to 40 min on these disks. An SSD disk costs about four times as much per GB-hour as an HDD one, which at these sizes and durations is cents per run. This release has not completed a run on GCP yet.
+On SSD, in a rerun of the 43x sample, `DepthOfCoverage` and `PairCnvCandidates` copied the CRAM in 13 and 11 min (126 and 154 MB/s), and `PairCnvCandidates` finished in 28 min. An SSD disk costs about four times as much per GB-hour as an HDD one, which at these sizes and durations is cents per run. This release has not completed a run on GCP yet.
 
 # 1.38.1-mendelics.1
 

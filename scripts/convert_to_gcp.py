@@ -104,6 +104,8 @@ SSD_TASKS = {
     "ExtractCoverageOverCramByLoci",  # CNV DepthTrack (and the cn.mops coverage)
     "SplitReadCnvCandidates",
     "PairCnvCandidates",
+    "AnnotateWithSplitReadsInfo",  # CNV
+    "RefineCNVBreakpoints",  # CNV
     "PoolReads",  # SegDup
     "CallCNV",  # SegDup
     "ParascopyCall",  # SegDup

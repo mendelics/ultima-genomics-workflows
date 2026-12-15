@@ -853,7 +853,7 @@ task AnnotateWithSplitReadsInfo {
         docker: docker
         cpu: cpus
         memory: "16 GiB"
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
         preemptible: preemptible_tries
         noAddress: no_address
     }
@@ -1210,7 +1210,7 @@ task RefineCNVBreakpoints {
     runtime {
         preemptible: preemptible_tries
         memory: "8 GiB"
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
         docker: docker
         noAddress: no_address
         cpu: cpus
