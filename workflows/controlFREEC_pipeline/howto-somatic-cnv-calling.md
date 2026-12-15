@@ -27,17 +27,17 @@ The following files are publicly available
     gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta.fai
     gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.dict
     or
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta.fai
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.dict
+    gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta
+    gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta.fai
+    gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.dict
 
 The following files are available in the public S3 bucket
 
-    s3://ultimagen-workflow-resources-us-east-1/hg38/af-only-gnomad.hg38.AF_gt0.35.CHR1-24.vcf.gz
-    s3://ultimagen-workflow-resources-us-east-1/hg38/af-only-gnomad.hg38.AF_gt0.35.CHR1-24.vcf.gz.tbi
-    s3://ultimagen-workflow-resources-us-east-1/hg38/Homo_sapiens_assembly38.w1000.chr1-23.bed
-    s3://ultimagen-workflow-resources-us-east-1/hg38/out100m2_hg38.gem
-    s3://ultimagen-workflow-resources-us-east-1/hg38/UG-High-Confidence-Regions/v2.1/ug_cnv_lcr.bed
+    gs://ULTIMA_REFERENCES/hg38/af-only-gnomad.hg38.AF_gt0.35.CHR1-24.vcf.gz
+    gs://ULTIMA_REFERENCES/hg38/af-only-gnomad.hg38.AF_gt0.35.CHR1-24.vcf.gz.tbi
+    gs://ULTIMA_REFERENCES/hg38/Homo_sapiens_assembly38.w1000.chr1-23.bed
+    gs://ULTIMA_REFERENCES/hg38/out100m2_hg38.gem
+    gs://ULTIMA_REFERENCES/hg38/UG-High-Confidence-Regions/v2.1/ug_cnv_lcr.bed
 
 ## Generating Germline CNV calls for a single sample
 
@@ -45,13 +45,13 @@ The following files are available in the public S3 bucket
 * Use docker: <br>
 	Pull ugbio_freec and ugbio_cnv docker images :
 	```
-	docker pull ultimagenomics/ugbio_freec:1.28.0
-	docker pull ultimagenomics/ugbio_cnv:1.33.0
+	docker pull ultimagenomics/ugbio_freec:1.36.0
+	docker pull ultimagenomics/ugbio_cnv:1.36.1
 	```
 	Run docker in interactive mode: 
 	```
-	docker run -it -v /data:/data ultimagenomics/ugbio_freec:1.28.0 /bin/bash
-	docker run -it -v /data:/data ultimagenomics/ugbio_cnv:1.33.0 /bin/bash
+	docker run -it -v /data:/data ultimagenomics/ugbio_freec:1.36.0 /bin/bash
+	docker run -it -v /data:/data ultimagenomics/ugbio_cnv:1.36.1 /bin/bash
 	```
 	for latest docker version please see : (https://github.com/Ultimagen/healthomics-workflows/blob/902c0def79e17c71ef810f7cdd887e06e736c5b4/workflows/single_read_snv/tasks/globals.wdl#L68C31-L68C64)<br>
 * manual installation: 

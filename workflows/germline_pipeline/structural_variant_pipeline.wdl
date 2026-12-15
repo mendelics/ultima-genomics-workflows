@@ -42,7 +42,7 @@ import "tasks/genome_resources.wdl" as GenomeResourcesLib
 workflow SVPipeline {
     input {
         # Workflow args
-        String pipeline_version = "1.37.3" # !UnusedDeclaration
+        String pipeline_version = "1.38.1" # !UnusedDeclaration
 
         String base_file_name
         Array[File] input_germline_crams = []
@@ -98,7 +98,11 @@ workflow SVPipeline {
         File? monitoring_script_input
         Boolean create_md5_checksum_outputs = false
 
+        # Input read-quality gate (abort on high chimeric read rate)
+        Float? max_chimeric_rate
+
         # Winval validations
+        #@wv defined(max_chimeric_rate) -> max_chimeric_rate >= 0 and max_chimeric_rate <= 1
         #@wv reference_genome in {"hg38", "b37", "hg38_no_alt", "hg38_nist_v3_with_decoy", "mm39"}
         #@wv min_base >= 0
         #@wv min_mapq >= 0
@@ -137,6 +141,8 @@ workflow SVPipeline {
             "AlignWithUA.disk_size",
             "AlignWithUA.cpu",
             "AlignWithUA.cache_tarball",
+            "AlignWithUA.reference_fasta",
+            "AlignWithUA.reference_fasta_index",
             "IdentifyVariants.no_adress",
             "MergeVCFs.disk_size",
             "MergeVCFs.gitc_path",
@@ -400,6 +406,11 @@ workflow SVPipeline {
             type: "File",
             category: "input_optional"
         }
+        max_chimeric_rate: {
+            help: "Abort if the chimeric read rate (Picard PCT_CHIMERAS on the whole CRAM; for paired-end data it includes improper pairs) of any input CRAM is above this value. Default 0.10 for paired-end, 0.05 for single-end",
+            type: "Float",
+            category: "input_advanced"
+        }
         output_vcf: {
             type: "File",
             help: "Final VCF",
@@ -468,6 +479,7 @@ workflow SVPipeline {
         }
     }
     Int preemptibles = select_first([preemptible_tries_override, 1])
+    Float max_chimeric_rate_ = select_first([max_chimeric_rate, if is_paired_end then 0.10 else 0.05])
 
     call Globals.Globals as Glob
     GlobalVariables global = Glob.global_dockers
@@ -604,7 +616,7 @@ workflow SVPipeline {
                 monitoring_script = monitoring_script,
                 preemptible_tries = preemptibles,
                 no_address = no_address,
-                docker = global.giraffe_docker
+                docker = global.ug_vg_docker
         }
     }
 
@@ -739,6 +751,15 @@ workflow SVPipeline {
                         preemptible_tries = preemptibles,
                         no_address = no_address
                 }
+                # Abort if the input data have a very high chimeric read rate
+                call CheckChimericRate as germline_CheckReadQuality {
+                    input:
+                        alignment_summary_metrics = germline_CollectGridssMetrics.out_metrics[0],
+                        max_chimeric_rate = max_chimeric_rate_,
+                        docker = global.gridss_docker,
+                        preemptible_tries = preemptibles,
+                        no_address = no_address
+                }
             }
             if(length(input_tumor_crams)>0) {
                 call CollectGridssMetrics as tumor_CollectGridssMetrics {
@@ -750,6 +771,15 @@ workflow SVPipeline {
                         is_paired_end = is_paired_end,
                         gridss_docker = global.gridss_docker,
                         monitoring_script = monitoring_script,
+                        preemptible_tries = preemptibles,
+                        no_address = no_address
+                }
+                # Abort if the input data have a very high chimeric read rate
+                call CheckChimericRate as tumor_CheckReadQuality {
+                    input:
+                        alignment_summary_metrics = tumor_CollectGridssMetrics.out_metrics[0],
+                        max_chimeric_rate = max_chimeric_rate_,
+                        docker = global.gridss_docker,
                         preemptible_tries = preemptibles,
                         no_address = no_address
                 }
@@ -924,6 +954,41 @@ workflow SVPipeline {
         File? converted_vcf_index = ConvertVcfFormat.output_vcf_index
 
         File? md5_checksums_json = MergeMd5sToJson.md5_json
+
+    }
+}
+
+task CheckChimericRate {
+    input {
+        File alignment_summary_metrics
+        Float max_chimeric_rate
+        String docker
+        Int preemptible_tries
+        Boolean no_address
+    }
+    String sample_label = basename(alignment_summary_metrics, ".alignment_summary_metrics")
+
+    command <<<
+        set -eo pipefail
+        # PCT_CHIMERAS of the PAIR row, or the UNPAIRED row for single-end
+        awk -F '\t' -v max_chim=~{max_chimeric_rate} '
+            $1 == "CATEGORY" { for (i = 1; i <= NF; i++) col[$i] = i }
+            $1 == "UNPAIRED" && !paired { chim = $col["PCT_CHIMERAS"] }
+            $1 == "PAIR"     { chim = $col["PCT_CHIMERAS"]; paired = 1 }
+            END {
+                print "~{sample_label}: PCT_CHIMERAS=" chim > "/dev/stderr"
+                if (chim > max_chim) {
+                    print "Error: the chimeric read rate of ~{sample_label} (" chim ") is above max_chimeric_rate " max_chim "; aborting SVPipeline" > "/dev/stderr"
+                    exit 1
+                }
+            }' ~{alignment_summary_metrics}
+    >>>
+    runtime {
+        memory: "1 GiB"
+        cpu: 1
+        docker: docker
+        preemptible: preemptible_tries
+        noAddress: no_address
     }
 }
 
@@ -1529,15 +1594,17 @@ task CollectGridssMetrics{
     String output_folder = input_cram + ".gridss.working/"
     Int mem = 8
     Int java_mem = mem - 2
-    Int cpu = 2
+    Int cpu = 4
 
     command{
 set -xeo pipefail
 
 bash ~{monitoring_script} | tee monitoring.log >&2 &
 mkdir -p ~{input_cram}.gridss.working
+# Decode the CRAM with multithreaded samtools (faster). No REFERENCE_SEQUENCE: it makes the tool open INPUT twice
+samtools view -@ ~{cpu - 1} -u -T ~{references.ref_fasta} ~{input_cram} | \
 java -Xmx~{java_mem}g -Xms~{java_mem}g -cp /opt/gridss/gridss--gridss-jar-with-dependencies.jar gridss.analysis.CollectGridssMetrics \
-INPUT=~{input_cram} \
+INPUT=/dev/stdin \
 OUTPUT=~{output_file} \
 THRESHOLD_COVERAGE=25000 \
 FILE_EXTENSION=null \
@@ -1548,13 +1615,13 @@ GRIDSS_PROGRAM=CollectIdsvMetrics \
 GRIDSS_PROGRAM=ReportThresholdCoverage \
 PROGRAM=null \
 PROGRAM=CollectInsertSizeMetrics \
+PROGRAM=CollectAlignmentSummaryMetrics \
 COMPRESSION_LEVEL=5 \
 CREATE_INDEX=false \
 CREATE_MD5_FILE=false \
 GA4GH_CLIENT_SECRETS=client_secrets.json \
 MAX_RECORDS_IN_RAM=500000 \
 QUIET=false \
-REFERENCE_SEQUENCE=~{references.ref_fasta} \
 VALIDATION_STRINGENCY=STRICT \
 VERBOSITY=INFO \
 ~{"INTERVALS=" + interval}
@@ -1574,7 +1641,8 @@ VERBOSITY=INFO \
     }
     output {
         File monitoring_log = "monitoring.log"
-        Array[File] out_metrics = if is_paired_end then [output_file + ".cigar_metrics", output_file + ".mapq_metrics",output_file + ".coverage.blacklist.bed", output_file + ".tag_metrics", output_file + ".idsv_metrics", output_file + ".insert_size_metrics"] else [output_file + ".cigar_metrics", output_file + ".mapq_metrics",output_file + ".coverage.blacklist.bed", output_file + ".tag_metrics", output_file + ".idsv_metrics"]
+        # alignment_summary_metrics is first so it has the same index for single- and paired-end
+        Array[File] out_metrics = if is_paired_end then [output_file + ".alignment_summary_metrics", output_file + ".cigar_metrics", output_file + ".mapq_metrics",output_file + ".coverage.blacklist.bed", output_file + ".tag_metrics", output_file + ".idsv_metrics", output_file + ".insert_size_metrics"] else [output_file + ".alignment_summary_metrics", output_file + ".cigar_metrics", output_file + ".mapq_metrics",output_file + ".coverage.blacklist.bed", output_file + ".tag_metrics", output_file + ".idsv_metrics"]
     }
 }
 

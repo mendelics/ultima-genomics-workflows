@@ -30,7 +30,7 @@ import "efficient_dv.wdl" as EDV
 
 workflow SegDupAnalysis {
 	input {
-        String pipeline_version = "1.37.3" # !UnusedDeclaration
+        String pipeline_version = "1.38.1" # !UnusedDeclaration
         String base_file_name
         File input_cram_bam
         File input_crai_bai
@@ -489,7 +489,7 @@ task PoolReads {
         memory: "16 GB"
         preemptible: preemptible_tries
         cpu: 1
-        disks: "local-disk " + disk_size + " HDD"    
+        disks: "local-disk " + disk_size + " SSD"    
     }
 }
 
@@ -546,7 +546,7 @@ task CallCNV {
         memory: "32 GB"
         preemptible: preemptible_tries
         cpu: n_threads
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
     }
 }
 
@@ -595,7 +595,7 @@ task ParascopyCall {
         memory: "32 GB"
         cpu: n_threads
         preemptible: preemptible_tries
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
     }
 }
 task FixCNVFormat {
@@ -679,7 +679,7 @@ task LpaCaller {
         memory: "8 GB"
         preemptible: preemptible_tries
         cpu: 2
-        disks: "local-disk " + disk_size + " HDD"
+        disks: "local-disk " + disk_size + " SSD"
         noAddress: no_address
     }
 }

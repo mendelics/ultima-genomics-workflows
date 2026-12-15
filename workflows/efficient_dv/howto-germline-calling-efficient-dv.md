@@ -22,22 +22,22 @@ gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta.fai
 gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.dict
 gs://gcp-public-data--broad-references/hg38/v0/wgs_calling_regions.hg38.interval_list
 or
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta.fai
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.dict
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/wgs_calling_regions.hg38.interval_list
+gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta
+gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta.fai
+gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.dict
+gs://ULTIMA_REFERENCES/hg38/v0/wgs_calling_regions.hg38.interval_list
 ```
 3. A model in ONNX format. For WGS data use:
 ```
 gs://concordanz/deepvariant/model/germline/wgs/v2.0/ultimagen-germline-wgs-solaris2-hg38-regnet-v2.0.gpu-ens.onnx
 or
-s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/germline/wgs/v2.0/ultimagen-germline-wgs-solaris2-hg38-regnet-v2.0.gpu-ens.onnx
+gs://ULTIMA_REFERENCES/deepvariant/model/germline/wgs/v2.0/ultimagen-germline-wgs-solaris2-hg38-regnet-v2.0.gpu-ens.onnx
 ```
 For paired-end (PE) WGS data use:
 ```
-gs://concordanz/deepvariant/model/germline/wgs/pe/v1.2/ultimagen-germline-wgs-pe-v1.2.gpu-ens.onnx
+gs://concordanz/deepvariant/model/germline/wgs/pe/v1.3/ultimagen-germline-wgs-pe-v1.3.gpu-ens.onnx
 or
-s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/germline/wgs/pe/v1.2/ultimagen-germline-wgs-pe-v1.2.gpu-ens.onnx
+gs://ULTIMA_REFERENCES/deepvariant/model/germline/wgs/pe/v1.3/ultimagen-germline-wgs-pe-v1.3.gpu-ens.onnx
 ```
 
 **NOTE:** the exact model may differ between use-cases, we recommend consulting with the parameters templates provided to find the exact model
@@ -48,9 +48,9 @@ The Efficient DV analysis pipeline is split into two docker images:
 
 1. `make_examples` docker - contains binaries for the make_examples and post_process steps. Can be found in:
 ```
-us-central1-docker.pkg.dev/ganymede-331016/ultimagen/make_examples:3.5.0
+us-central1-docker.pkg.dev/ganymede-331016/ultimagen/make_examples:3.6.2
 or
-ultimagenomics/make_examples:3.5.0
+ultimagenomics/make_examples:3.6.2
 ```
 2. `call_variants` docker - contains the binaries for the call_variants step. Can be found in:
 ```
@@ -94,7 +94,7 @@ The PAR regions for hg38 are available in:
 ```
 gs://concordanz/hg38/v0/par_regions.hg38.bed
 or
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/par_regions.hg38.bed
+gs://ULTIMA_REFERENCES/hg38/v0/par_regions.hg38.bed
 ```
 
 Ploidy can also be estimated from the CRAM alone, without a VCF, using a `mosdepth` coverage summary:
@@ -207,7 +207,7 @@ Using `--annotate` together with `--bed_annotation_files` adds annotations to th
 
 Using a `##INFO` in the header of the bed file. For example:
 ```
-##INFO=<ID=EXOME,Number=1,Type=String,Description="Genomic Region Annotation: In the exome (s3://ultimagen-workflow-resources-us-east-1/hg38/annotation_intervals/exome.twist.bed)">
+##INFO=<ID=EXOME,Number=1,Type=String,Description="Genomic Region Annotation: In the exome (gs://ULTIMA_REFERENCES/hg38/annotation_intervals/exome.twist.bed)">
 chr1    69090   70008   TRUE
 chr1    450739  451678  TRUE
 ```
@@ -217,7 +217,7 @@ If `##INFO` is not present in the bed file, then a json file with the same name 
 {
  "ID": "EXOME",
  "Type": "String",
- "Description": "Genomic Region Annotation: In the exome (s3://ultimagen-workflow-resources-us-east-1/hg38/annotation_intervals/exome.twist.bed)"
+ "Description": "Genomic Region Annotation: In the exome (gs://ULTIMA_REFERENCES/hg38/annotation_intervals/exome.twist.bed)"
 }
 ```
 
@@ -236,7 +236,7 @@ REFLEN > 220 and vc.isFiltered()
 ```
 
 dbSNP data can be downloaded from: gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.dbsnp138.vcf
-or s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.dbsnp138.vcf
+or gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.dbsnp138.vcf
 
 ### Workflow That Includes Haplotype Data from Pangenomes
 
@@ -289,7 +289,7 @@ gs://concordanz/deepvariant/model/germline/wgs/v2.1/ultimagen-germline-wgs-solar
 or
 
 ```bash
-s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/germline/wgs/v2.1/ultimagen-germline-wgs-solaris2-pan-hprc-v1.0-regnet-v2.1.onnx
+gs://ULTIMA_REFERENCES/deepvariant/model/germline/wgs/v2.1/ultimagen-germline-wgs-solaris2-pan-hprc-v1.0-regnet-v2.1.onnx
 ```
 
 The post-processing step remains unchanged.
@@ -385,17 +385,71 @@ The model is available in:
 ```
 gs://concordanz/deepvariant/model/germline/segdup_1.0/model_dyn_1500.onnx
 or
-s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/germline/segdup_1.0/model_dyn_1500.onnx
+gs://ULTIMA_REFERENCES/deepvariant/model/germline/segdup_1.0/model_dyn_1500.onnx
 ```
 
 **post_process** is run with the same command as above.
 
 **Interpreting the output.** EfficientDV genotypes diploid, so a homoplasmic mitochondrial allele is reported as `0/1` with an allele fraction close to 1.0. Assess heteroplasmy from the allele fraction rather than the genotype: it is the `FORMAT/VAF` field ("Variant allele fractions", one value per ALT allele).
 
+### Calling variants in paired-end (PE) data
+
+Paired-end WGS data is called with the PE model (see [Input files](#input-files)). The model uses haplotype data from pangenomes, so the workflow is the one described in [Workflow That Includes Haplotype Data from Pangenomes](#workflow-that-includes-haplotype-data-from-pangenomes), with the following settings.
+
+**Haplotypes.** Sample 8 haplotypes per sample, as described in [howto-haplotype-sampling.md](howto-haplotype-sampling.md), and align them to the same reference used for calling.
+
+**make_examples** is run with the haplotypes, extra quality channels and haplotype-supported candidates:
+
+```bash
+tool \
+  --input input_reads.cram \
+  --cram-index input_reads.cram.crai \
+  --bed interval001.bed \
+  --output 001 \
+  --reference Homo_sapiens_assembly38.fasta \
+  --min-base-quality 0 \
+  --min-mapq 0 \
+  --active-areas-min-base-quality 5 \
+  --cgp-min-count-snps 2 \
+  --cgp-min-count-hmer-indels 2 \
+  --cgp-min-count-non-hmer-indels 2 \
+  --cgp-min-fraction-snps 0.12 \
+  --cgp-min-fraction-hmer-indels 0.12 \
+  --cgp-min-fraction-non-hmer-indels 0.06 \
+  --cgp-min-fraction-single-strand-non-snps 0.15 \
+  --cgp-min-hmer-plus-one-candidate 7 \
+  --max-reads-per-region 1500 \
+  --assembly-min-base-quality 0 \
+  --prioritize-high-quality-reads \
+  --trim-soft-clips \
+  --optimal-coverages 70 \
+  --median-coverage <median_coverage> \
+  --cycle-examples-min 100000 \
+  --add-ins-size-channel \
+  --channels hmer_deletion_quality,hmer_insertion_quality,non_hmer_insertion_quality \
+  --max-ins-size 50 \
+  --exp-pangenome-haps haplotypes.cram \
+  --haps-height 16 \
+  --haps-candidate-min-haps 1 \
+  --haps-sw-params 10,-128,-30,-30,-5
+```
+
+These arguments must match the model:
+- `--channels` adds the hmer deletion, hmer insertion and non-hmer insertion quality channels to the image, and `--max-ins-size 50` sets the insertion length at which the insertion size channel saturates.
+- `--haps-height 16` reserves 16 image rows for the haplotypes (twice the number of haplotypes).
+- `--haps-candidate-min-haps 1` keeps an allele that was rejected by the `--cgp-min-count-*` / `--cgp-min-fraction-*` thresholds when at least one haplotype spells it exactly and at least one read supports it.
+- `--haps-sw-params` sets the Smith-Waterman scoring parameters used to align the haplotypes in the region.
+
+Duplicate reads are not used (no `--keep-duplicates`), and `--single-strand-filter` is not applied.
+
+**call_variants** is run with the same command as above, with the PE model.
+
+**post_process** is run with the same command as above.
+
 ### Legacy models
 
 #### Solaris 1.0
 The models described above apply to Solaris 2.0 data. For processing WGS Solaris 1.0 data we recommend the following changes to the workflow:
 
-1. Use the following model: `s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/germline/wgs/v1.9/ultima-usb4-amp_pcrfree-germline-model-v1.9.ckpt-420000.batch1500.onnx`
+1. Use the following model: `gs://ULTIMA_REFERENCES/deepvariant/model/germline/wgs/v1.9/ultima-usb4-amp_pcrfree-germline-model-v1.9.ckpt-420000.batch1500.onnx`
 2. Run call_variants with a single pass (omit all `--second-pass-*` arguments).

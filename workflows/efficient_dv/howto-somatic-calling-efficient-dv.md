@@ -24,17 +24,17 @@ gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta
 gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta.fai
 gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.dict
 or
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta.fai
-s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.dict
+gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta
+gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta.fai
+gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.dict
 ```
 The calling regions interval list used in the WGS somatic pipeline excludes centromeres:
 ```
-s3://ultimagen-workflow-resources-us-east-1/hg38/wgs_calling_regions.hg38_no_centromeres.interval_list
+gs://ULTIMA_REFERENCES/hg38/wgs_calling_regions.hg38_no_centromeres.interval_list
 ```
 3. A model checkpoint in ONNX format
 ```
-s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/somatic/fresh_frozen/matched_normal/v1.3.1/deepvariant-ultima-somatic-wgs-model-v1.3.1-04-06.onnx
+gs://ULTIMA_REFERENCES/deepvariant/model/somatic/fresh_frozen/matched_normal/v1.3.1/deepvariant-ultima-somatic-wgs-model-v1.3.1-04-06.onnx
 ```
 This model is intended for whole genome sequencing at a coverage of 40-150x for tumor and 40-100x for normal. For other applications, see the last sections of this document.
 
@@ -43,9 +43,9 @@ The Efficient DV analysis pipeline is split into two docker images:
 
 1. `make_examples` docker - contains binaries for the make_examples and post_process steps. Can be found in:
 ```
-us-central1-docker.pkg.dev/ganymede-331016/ultimagen/make_examples:3.5.0
+us-central1-docker.pkg.dev/ganymede-331016/ultimagen/make_examples:3.6.2
 or
-ultimagenomics/make_examples:3.5.0
+ultimagenomics/make_examples:3.6.2
 ```
 2. `call_variants` docker - contains the binaries for the call_variants step. Can be found in:
 ```
@@ -172,7 +172,7 @@ Using `--annotate` together with `--bed_annotation_files` adds annotations to th
 
 Using a `##INFO` in the header of the bed file. For example:
 ```
-##INFO=<ID=EXOME,Number=1,Type=String,Description="Genomic Region Annotation: In the exome (s3://ultimagen-workflow-resources-us-east-1/hg38/annotation_intervals/exome.twist.bed)">
+##INFO=<ID=EXOME,Number=1,Type=String,Description="Genomic Region Annotation: In the exome (gs://ULTIMA_REFERENCES/hg38/annotation_intervals/exome.twist.bed)">
 chr1    69090   70008   TRUE
 chr1    450739  451678  TRUE
 ```
@@ -182,7 +182,7 @@ If `##INFO` is not present in the bed file, then a json file with the same name 
 {
  "ID": "EXOME",
  "Type": "String",
- "Description": "Genomic Region Annotation: In the exome (s3://ultimagen-workflow-resources-us-east-1/hg38/annotation_intervals/exome.twist.bed)"
+ "Description": "Genomic Region Annotation: In the exome (gs://ULTIMA_REFERENCES/hg38/annotation_intervals/exome.twist.bed)"
 }
 ```
 
@@ -203,7 +203,7 @@ REFLEN > 220 and vc.isFiltered()
 ```
 
 dbSNP data can be downloaded from: gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.dbsnp138.vcf
-or s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.dbsnp138.vcf
+or gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.dbsnp138.vcf
 
 `ug_postproc` can also be used to improve the VAF estimates of INDELs. Note: this is not recommended when the callset contains more than 30K indels. To enable it, append the following parameters to `ug_postproc`:
 
@@ -237,7 +237,7 @@ Efficient DV can support somatic calling in more scenarios, with the following m
 Calling somatic variants from a tumor FFPE sample at a coverage of 100x and a normal sample at a coverage of 40-80x. The modifications required to use this application are:
 1. Change the model of call_variants to:
 ```
-s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/somatic/wgs/ffpe/v1.8/deepvariant-ultima-somatic-wgs-ffpe-model-v1.8.onnx
+gs://ULTIMA_REFERENCES/deepvariant/model/somatic/wgs/ffpe/v1.8/deepvariant-ultima-somatic-wgs-ffpe-model-v1.8.onnx
 ```
 2. Add the following argument to the make_examples step:
 ```
@@ -249,6 +249,24 @@ LowQual
 QUAL < 10 and VARIANT_TYPE=='snp' and not vc.isFiltered()
 ```
 4. Update `--median-coverage` and `--background-median-coverage` in the make_examples step to match the actual tumor and normal sample coverages.
+
+### WGS somatic calling from UGSB5 data (single-end and paired-end)
+Calling somatic variants from UGSB5 data, with tumor and matched normal samples at a coverage of about 60-120x. The same model is used for both single-end and paired-end UGSB5 data. The modifications required to use this application are:
+1. Change the model of call_variants to:
+```
+gs://ULTIMA_REFERENCES/deepvariant/model/somatic/wgs/fresh-frozen/matched_normal/v1.7/ultimagen-somatic-ugsb5-fresh-frozen-wgs-model-v1.7.onnx
+```
+2. Add the following arguments to the make_examples step. The model requires these channels, together with `--add-ins-size-channel`:
+```
+  --channels hmer_deletion_quality,hmer_insertion_quality,non_hmer_insertion_quality,soft_clips \
+  --optimal-coverages '150;150' \
+  --median-coverage <tumor_median_coverage> \
+  --background-median-coverage <background_median_coverage>
+```
+3. All other parameters, and the post-processing and filtering, are the same as in WGS somatic calling above. The model was evaluated on reads aligned to GRCh38 GIAB v3 with the hs38d1 decoy; for that reference, use the matching calling regions interval list:
+```
+gs://ULTIMA_REFERENCES/hg38/v3_hs38d1/wgs_calling_regions.hg38_no_cytoBandIdeo_acen.interval_list
+```
 
 ### WGS somatic calling for SNV signature detection 
 Calling somatic variants for SNV signature detection from a coverage of 40x of tumor and normal samples. The same model as in WGS somatic calling is used, but with slight modifications to the coverages and candidate generation thresholds in the make_examples step:
@@ -279,7 +297,7 @@ Calling from deep whole exome sequencing, at a coverage of 500x for tumor and at
 Also, make sure you read variants only in exomic intervals.
 2. To the call_variants model:
 ```
-s3://ultimagen-workflow-resources-us-east-1/deepvariant/model/somatic/wes/deepvariant-ultima-somatic-wes-model-v0.1.ckpt-120000.onnx
+gs://ULTIMA_REFERENCES/deepvariant/model/somatic/wes/deepvariant-ultima-somatic-wes-model-v0.1.ckpt-120000.onnx
 ```
 
 3. We recommend the following additional parameters to the [optional filtering steps](#additional-filtering-steps-recommended): 

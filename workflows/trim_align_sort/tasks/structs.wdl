@@ -189,6 +189,8 @@ struct MrdAnalysisParams {
   String? tumor_sample # Optional, used to specify the tumor sample name in singature vcf
   Float? thresh_noise_lq_reads # Optional, default: disabled (lq-reads filter is off by default). Set to e.g. 0.7 to enable.
   Float? thresh_multi_read_pvalue # Optional, default: module default (0.001). Set to 0.0 to disable.
+  Float? multi_read_skip_min_vaf # Optional, default: module default (1e-3). A signature with VAF above this (and enough supported loci) skips the multi-read filter. Set above 1 to disable.
+  Float? multi_read_skip_min_supported_fraction # Optional, default: module default (0.01). Minimum fraction of a signature's loci with a supporting read to skip the multi-read filter.
   Float? mrd_detection_fpr # Optional, significance threshold (alpha) for MRD detection call. Default: module default.
   Float? lod_fpr # Optional, false-positive rate for sample-specific LOD estimation. Default: module default.
   Float? lod_recall # Optional, target recall for sample-specific LOD estimation. Default: module default (0.95).
@@ -361,8 +363,8 @@ struct DeepSRSNVParams {
     Int? dnn_merge_chunk_size         # max prediction rows per DNNMergeAndAnnotate chunk (default: 2500000)
     Int? dnn_merge_max_parallel_chunks # max chunks processed concurrently in DNNMergeAndAnnotate (default: 4)
     # Feature channels
-    File channel_registry             # Required: channel_registry.json (cloud URI: gs:// or s3://)
-    File vocab_config                 # Required: vocab.json (cloud URI: gs:// or s3://)
+    File channel_registry             # Required: channel_registry.json (cloud URI: gs:// or gs://)
+    File vocab_config                 # Required: vocab.json (cloud URI: gs:// or gs://)
     # Shard-parallel tensorization (optional; enables the VCF-direct + Rust sharded path)
     String? tensorizer                # "rust" (default) or "python" per-read channel builder
     Int? num_train_tensorize_intervals # genomic intervals the TRAINING pos/neg tensorize scatters over (default

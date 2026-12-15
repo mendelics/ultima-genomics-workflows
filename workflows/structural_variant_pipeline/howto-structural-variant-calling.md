@@ -7,6 +7,8 @@ SV calling pipeline detects SVs using an in-house assembly tool, GRIDSS tool for
 
 The pipeline takes as input aligned BAM/CRAM files and outputs a filtered VCF containing annotated SV calls. The steps of the pipeline are as follows: assembly, realignment with Ultima Aligner, Choosing the best alignment out of the original local alignment or the ultima alignment, GRIDSS identification of SVs, GRIDSS annotation and SV filtering using GRIPSS for somatic runs and GermlineLinkVariants which links GRIDSS breakends to create an SV for germline runs. 
 
+The pipeline is limited to data with a chimeric read rate (Picard `PCT_CHIMERAS`) below 5% for single-end data and below 10% for paired-end data (for paired-end data this rate also includes improperly paired reads).
+
 
 ## Requirements
 
@@ -24,18 +26,18 @@ The following files are publicly available:
     gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta.64.alt
     gs://gcp-public-data--broad-references/hg38/v0/wgs_calling_regions.hg38.interval_list
     or
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta.fai
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.dict
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/Homo_sapiens_assembly38.fasta.64.alt
-    s3://ultimagen-workflow-resources-us-east-1/hg38/v0/wgs_calling_regions.hg38.interval_list
+    gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta
+    gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta.fai
+    gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.dict
+    gs://ULTIMA_REFERENCES/hg38/v0/Homo_sapiens_assembly38.fasta.64.alt
+    gs://ULTIMA_REFERENCES/hg38/v0/wgs_calling_regions.hg38.interval_list
 
 The following file is required as input for UA realignment:
     
     gs://concordanz/hg38/UA/b38-v45-79372c0.uai
 or 
 
-    s3://ultimagen-workflow-resources-us-east-1/hg38/UA/b38-v45-79372c0.uai
+    gs://ULTIMA_REFERENCES/hg38/UA/b38-v45-79372c0.uai
 
 ### Pipeline steps 
 
@@ -46,7 +48,7 @@ hg38 interval file can be downloaded from:
     gs://concordanz/sv/wgs_calling_regions.hg38_no_cytoBandIdeo_acen.interval_list
 or
 
-    s3://ultimagen-workflow-resources-us-east-1/sv/wgs_calling_regions.hg38_no_cytoBandIdeo_acen.interval_list
+    gs://ULTIMA_REFERENCES/sv/wgs_calling_regions.hg38_no_cytoBandIdeo_acen.interval_list
 
 Assembly is run on a small interval in the genome determined by an input bed file. This can be used to scatter the genome into small intervals, and then parallelize the workflow across these intervals. A convenient tool to generate scattered intervals is picard IntervalListTools. A typical command to scatter intervals provided below. Note that the input to this command is Picard's interval_list format, and not the simple bed format:
 
@@ -67,7 +69,7 @@ picard \
 
 Assembly docker:
 ```
-ultimagenomics/make_examples:3.5.0
+ultimagenomics/make_examples:3.6.2
 ```
 
 Generate interval bed : 
@@ -205,7 +207,7 @@ The active-area detection can optionally be tuned with `--active-area-padding`, 
 UA Docker:
 
 ```
-ultimagenomics/alignment:4.1.4
+ultimagenomics/alignment:4.1.8
 ```
 UA realignment command: (realignment is done on a merged bam consisting of a merge of all the BAMs produced in the scattered assembly)
 ```
@@ -230,7 +232,7 @@ samtools index output_basename_assembly_file_ua_aligned_sorted.bam
 
 Docker:
 ```
-ultimagenomics/gridss:1.0.2
+ultimagenomics/gridss:1.1.2
 ```
 
 Run: 
@@ -249,7 +251,7 @@ samtools index output_basename_assembly_ua_realigned.bam
 
 Docker:
 
-    ultimagenomics/gridss:1.0.2
+    ultimagenomics/gridss:1.1.2
 
 ```
     python3 /opt/gridss/align_long_homopolymers.py \
@@ -266,7 +268,7 @@ Here we assign the reads to the best supported haplotype.
 
 Docker: 
 
-    ultimagenomics/rematcher:1.2.0_d0f0b0a
+    ultimagenomics/rematcher:1.2.1
 
 ```
     sv_rematch -b interval.bed \
@@ -508,12 +510,12 @@ Rscript /opt/gridss/link_breakpoints.R \
 Download directory with necessary reference files with : 
 
 ```
-aws s3 cp --recursive s3://ultimagen-workflow-resources-us-east-1/sv/gripss/ .
+aws s3 cp --recursive gs://ULTIMA_REFERENCES/sv/gripss/ .
 ```
 
 GRIPSS docker: (run on a merge of the vcfs produced in scatter by AnnotateVariants above)
 ```
-ultimagenomics/gripss:ug_2.4.1_165b492
+ultimagenomics/gripss:2.4.2
 ```
 
 T/N GRIPSS:
