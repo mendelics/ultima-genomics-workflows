@@ -441,6 +441,7 @@ task UGCallVariants{
     docker: docker
     gpuType: "nvidia-l4"
     predefinedMachineType: "g2-standard-" + num_cpus
+    preemptible: 1
     gpuCount: num_gpus
     cpu: num_cpus
     memory: "~{mem} GB"
@@ -516,6 +517,7 @@ task UGSerializeONNX {
     docker: docker
     gpuType: "nvidia-l4"
     predefinedMachineType: "g2-standard-" + num_cpus
+    preemptible: 1
     gpuCount: num_gpus
     acceleratorType: gpu_type #!UnknownRuntimeKey
     acceleratorCount: num_gpus #!UnknownRuntimeKey

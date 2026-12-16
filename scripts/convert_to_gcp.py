@@ -27,6 +27,7 @@ Steps (all by default; pick some with --steps):
                   instead of the T4 that upstream's `gpuType` names. HealthOmics ignores that
                   key and tries the L4 first; on GCP call_variants kept the T4 100% busy and ran
                   1.6x faster on an L4, which costs less per sample even at a higher hourly price.
+                  They get one spot attempt before an on-demand one.
   spot-tasks      short CPU tasks whose runtime has no `preemptible` get two spot attempts
                   before an on-demand one. Without the key they always ran on-demand: in a
                   germline_pipeline run they were haplotype sampling, post-processing and QC,
@@ -150,7 +151,8 @@ def convert_ssd_disks(path, text):
 
 # CPU tasks that upstream leaves without `preemptible`, so GCP Batch always ran them on-demand.
 # All are short (under 1.5 h each in a germline_pipeline run), so a preemption costs little. The
-# GPU call_variants task is left out on purpose: it runs for hours and a preemption loses it all.
+# GPU tasks get their spot attempt from the l4-gpu step, with a single try: they run for an hour or
+# more and a preemption loses all they did.
 SPOT_TASKS = {
     # haplotype sampling, before make_examples
     "ConvertCramToFastq",
@@ -200,6 +202,9 @@ def convert_spot_tasks(path, text):
 # 24 GB) fit g2-standard-8. UGSerializeONNX goes with UGCallVariants because a TensorRT engine
 # serialized on one GPU architecture does not load on another.
 L4_TASKS = {"UGCallVariants", "UGSerializeONNX"}
+# On an L4, call_variants took 1.2 h on a 43x sample. One spot attempt costs about 40% of the
+# on-demand price; if it is preempted, Cromwell retries the task on-demand.
+GPU_SPOT_TRIES = 1
 T4_GPU = re.compile(r'^([ \t]*)gpuType:[ \t]*"nvidia-tesla-t4"[ \t]*\n', re.M)
 L4_GPU = re.compile(r'^[ \t]*gpuType:[ \t]*"nvidia-l4"', re.M)
 
@@ -222,6 +227,15 @@ def convert_l4_gpu(path, text):
                 )
             elif not L4_GPU.search(block):
                 sys.exit(f"{path}: task {name.group(1)} has no T4 or L4 gpuType; convert it by hand")
+            runtime = RUNTIME_BLOCK.search(block)
+            if not re.search(r"^[ \t]*preemptible[ \t]*:", runtime.group("body"), re.M):
+                block = re.sub(
+                    r"^([ \t]*)(predefinedMachineType:[^\n]*\n)",
+                    lambda m: f"{m.group(1)}{m.group(2)}{m.group(1)}preemptible: {GPU_SPOT_TRIES}\n",
+                    block,
+                    count=1,
+                    flags=re.M,
+                )
         out.append(block)
     return "".join(out)
 
